@@ -2,22 +2,14 @@ from pathlib import Path
 from uuid import uuid4
 import shutil
 
-from app.pdf_service import extract_text, extract_pages, chunk_pages
-
-from fastapi import UploadFile,File,Form
-
-from fastapi import FastAPI, Depends,HTTPException
-from pydantic import BaseModel
+from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from sqlalchemy import func
-from sqlalchemy.dialects.postgresql import TSVECTOR
 from sqlalchemy.orm import Session
-
-from fastapi import Query
 
 from app.database import get_db
 from app.models import Document,DocumentChunk
+from app.pdf_service import chunk_pages, extract_pages
 from app.schemas import DocumentCreate,DocumentResponse,DocumentUpdate
-from app.pdf_service import extract_text
 
 app = FastAPI()
 

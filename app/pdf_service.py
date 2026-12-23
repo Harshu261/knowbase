@@ -1,4 +1,3 @@
-from pathlib import Path
 from pypdf import PdfReader
 from io import BytesIO
 import pymupdf
@@ -100,7 +99,7 @@ def chunk_text(
         # If no useful boundary exists, preserve fixed-size
         # progress. Otherwise, start after a space.
         if next_start > 0 and not text[next_start - 1].isspace():
-            boundary = text.find(" ", next_start, end)
+            boundary = text.find(" ", next_start, end + 1)
 
             if boundary != -1:
                 next_start = boundary + 1

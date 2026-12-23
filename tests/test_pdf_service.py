@@ -128,6 +128,23 @@ def test_chunk_text_prefers_word_boundaries():
         assert chunk[-1] != " "
 
 
+def test_chunk_text_does_not_start_mid_word_when_space_at_end():
+    text = "alpha beta gamma delta epsilon zeta eta theta"
+
+    # When overlap (4) is shorter than the trailing word ("gamma"),
+    # snapping to the space at `end` avoids starting mid-word (zero overlap).
+    chunks_no_overlap = chunk_text(text, chunk_size=18, overlap=4)
+    assert chunks_no_overlap == [
+        "alpha beta gamma",
+        "delta epsilon",
+        "zeta eta theta",
+    ]
+
+    # When overlap (8) fits a full trailing word, overlap is still preserved.
+    chunks_with_overlap = chunk_text(text, chunk_size=18, overlap=8)
+    assert chunks_with_overlap[1].startswith("gamma ")
+
+
 def test_chunk_pages_preserves_page_numbers():
     pages = [
         {
