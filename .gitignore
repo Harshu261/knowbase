@@ -3,4 +3,7 @@
 __pycache__/
 *.py[cod]
 uploads/
+docs/
+# Obsidian config & trash (matches root or docs/)
 .obsidian/
+.trash/

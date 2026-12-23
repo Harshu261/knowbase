@@ -1,7 +1,6 @@
 # KnowBase — Architecture
 
-A local Python knowledge-base and RAG backend built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, and **Alembic**. It ingests PDFs, breaks them into text chunks, stores them in Postgres, and serves search queries.
-
+A local Python knowledge-base and RAG backend built with **FastAPI**, **PostgreSQL**, **SQLAlchemy**, and **Alembic**. It ingests PDFs, breaks them into text chunks, stores them in Postgres, and serves search queries. 
 ## High-Level Data Flow
 
 ```mermaid
