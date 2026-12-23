@@ -36,13 +36,20 @@ def test_engine():
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
 
-    # Match the expression index used by the real search endpoint.
+    # Match the expression indexes used by the real search endpoints.
     with engine.begin() as connection:
         connection.execute(text("""
             CREATE INDEX IF NOT EXISTS documents_content_fts_idx
             ON documents
             USING GIN (
                 to_tsvector('english', coalesce(content, ''))
+            )
+        """))
+        connection.execute(text("""
+            CREATE INDEX IF NOT EXISTS document_chunks_content_fts_idx
+            ON document_chunks
+            USING GIN (
+                to_tsvector('english', content)
             )
         """))
 

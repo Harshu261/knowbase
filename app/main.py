@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Document,DocumentChunk
 from app.pdf_service import chunk_pages, extract_pages
-from app.schemas import DocumentCreate,DocumentResponse,DocumentUpdate
+from app.schemas import ChunkSearchResponse, DocumentCreate, DocumentResponse, DocumentUpdate
 
 app = FastAPI()
 
@@ -84,6 +84,68 @@ def search_documents(
     )
 
     return documents
+
+
+@app.get(
+    "/chunks/search",
+    response_model=list[ChunkSearchResponse],
+)
+def search_chunks(
+    q: str = Query(..., min_length=1),
+    limit: int = Query(10, ge=1, le=50),
+    document_id: int | None = Query(None, ge=1),
+    db: Session = Depends(get_db),
+):
+    if not q.strip():
+        raise HTTPException(
+            status_code=422,
+            detail="Search query cannot be empty or whitespace.",
+        )
+
+    search_query = func.plainto_tsquery("english", q)
+    chunk_vector = func.to_tsvector("english", DocumentChunk.content)
+    relevance = func.ts_rank(chunk_vector, search_query)
+
+    query = (
+        db.query(
+            DocumentChunk.id.label("chunk_id"),
+            DocumentChunk.document_id,
+            Document.title.label("document_title"),
+            DocumentChunk.page_number,
+            DocumentChunk.chunk_index,
+            DocumentChunk.content,
+            relevance.label("score"),
+        )
+        .join(Document, DocumentChunk.document_id == Document.id)
+        .filter(chunk_vector.op("@@")(search_query))
+    )
+
+    if document_id is not None:
+        query = query.filter(DocumentChunk.document_id == document_id)
+
+    rows = (
+        query
+        .order_by(
+            relevance.desc(),
+            DocumentChunk.document_id.asc(),
+            DocumentChunk.chunk_index.asc(),
+        )
+        .limit(limit)
+        .all()
+    )
+
+    return [
+        ChunkSearchResponse(
+            chunk_id=row.chunk_id,
+            document_id=row.document_id,
+            document_title=row.document_title,
+            page_number=row.page_number,
+            chunk_index=row.chunk_index,
+            content=row.content,
+            score=float(row.score),
+        )
+        for row in rows
+    ]
 
 @app.get("/documents/{document_id}",
          response_model=DocumentResponse)
